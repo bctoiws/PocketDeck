@@ -1,5 +1,8 @@
 # PocketDeck
 
+[![Tiếng Việt](https://img.shields.io/badge/Ngôn_ngữ-Tiếng_Việt-da251d?style=for-the-badge)](README.md)
+[![English](https://img.shields.io/badge/Language-English-2563eb?style=for-the-badge)](README.en.md)
+
 Biến điện thoại (**iPhone / Android**) thành bảng điều khiển thông minh và màn hình phụ không dây cho **Windows PC** qua mạng Wi-Fi nội bộ.
 
 **PocketDeck** chạy **độc lập hoàn toàn** bằng Python 3 chuẩn (không cần cài thêm thư viện ngoài hay phần mềm nền phụ trợ).
