@@ -23,6 +23,7 @@ import unicodedata
 import urllib.parse
 import urllib.request
 import uuid
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -1458,6 +1459,7 @@ class PocketDeckHandler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description='PocketDeck Standalone LAN Server')
     parser.add_argument('--port', type=int, default=8386, help='Port to listen on (default: 8386)')
+    parser.add_argument('--no-browser', action='store_true', help='Do not open the PC settings page automatically')
     args = parser.parse_args()
 
     if not (WWW / 'index.html').is_file():
@@ -1467,8 +1469,11 @@ def main():
     ThreadingHTTPServer.daemon_threads = True
     srv = ThreadingHTTPServer(('0.0.0.0', args.port), PocketDeckHandler)
 
+    pc_url = f'http://127.0.0.1:{args.port}/pc/'
     print('=== PocketDeck Standalone Server ===')
-    print(f'PC Management: http://127.0.0.1:{args.port}/pc/')
+    print(f'PC Management: {pc_url}')
+    if not args.no_browser:
+        threading.Timer(0.4, lambda: webbrowser.open(pc_url)).start()
     print('Open one of these URLs in Safari on your iPhone (same Wi-Fi):')
     ips = get_lan_ips()
     if ips:

@@ -122,10 +122,8 @@ def copy_to_clipboard(text):
 
 
 class TrayApp:
-    def __init__(self, port=8386, agent_port=8765):
+    def __init__(self, port=8386):
         self.port = port
-        self.agent_port = agent_port
-        pb_server.AGENT_PORT = agent_port
 
         ips = pb_server.get_lan_ips()
         self.lan_url = f'http://{ips[0]}:{port}/' if ips else f'http://127.0.0.1:{port}/'
@@ -243,6 +241,7 @@ class TrayApp:
         shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid))
 
         self.show_balloon('PocketDeck đang chạy', f'Mở Safari trên iPhone: {self.lan_url}')
+        threading.Timer(0.4, lambda: webbrowser.open(f'http://127.0.0.1:{self.port}/pc/')).start()
 
         msg = wintypes.MSG()
         while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
