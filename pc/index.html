@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PocketDeck</title>
+  <link rel="icon" type="image/jpeg" href="/pc/logo.jpg">
+  <link rel="stylesheet" href="/pc/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="/pc/logo.jpg" alt="PocketDeck">
+      <div class="brand-text">
+        <b data-i18n="app.title">PocketDeck</b>
+        <small data-i18n="app.subtitle">Configuration</small>
+      </div>
+    </div>
+
+    <nav class="topnav" id="sidebar">
+      <button class="nav-btn active" data-tab="connect" data-i18n="nav.connect">Connection &amp; Devices</button>
+      <button class="nav-btn" data-tab="pages" data-i18n="nav.pages">Pages &amp; Widgets</button>
+      <button class="nav-btn" data-tab="rules" data-i18n="nav.rules">Automation</button>
+      <button class="nav-btn" data-tab="settings" data-i18n="nav.settings">Settings</button>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="btn" type="button" id="btnPreviewWeb" data-i18n="card.web.preview">Preview on PC</button>
+      <select class="lang-select" id="langSelect" aria-label="Language"></select>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main id="mainContent">
+      <section id="tab-connect">
+        <div class="page-head">
+          <h1 data-i18n="connect.title">Connection &amp; Devices</h1>
+          <p data-i18n="connect.lead">Check the Core Agent on this PC, connect iPhone or Android via Web, or pair via Wi-Fi.</p>
+        </div>
+
+        <div class="grid-2">
+          <!-- Card 1: PC & Agent -->
+          <article class="card">
+            <div class="card-head">
+              <h2 data-i18n="card.agent.title">PC &amp; Core Agent</h2>
+              <p data-i18n="card.agent.desc">Core service running on 127.0.0.1:8765</p>
+            </div>
+            <div class="kv-list">
+              <div class="kv"><span data-i18n="card.agent.status">Agent status</span><b id="stAgent">—</b></div>
+              <div class="kv"><span data-i18n="card.agent.pcName">Computer name</span><b id="stHost">—</b></div>
+              <div class="kv"><span data-i18n="card.agent.lanIp">Wi-Fi LAN IP</span><code id="stIp">—</code></div>
+              <div class="kv"><span data-i18n="card.agent.webPort">Web bridge port</span><code id="stPort">8386</code></div>
+            </div>
+            <div class="alert" id="agentStoppedAlert" hidden data-i18n="card.agent.hintStopped"></div>
+            <div class="btn-row">
+              <button class="btn" id="btnRetry" data-i18n="card.agent.retry">Check again</button>
+            </div>
+          </article>
+
+          <!-- Card 2: Web Access (iPhone & Android) -->
+          <article class="card">
+            <div class="card-head">
+              <h2 data-i18n="card.web.title">Web Access (iPhone &amp; Android)</h2>
+              <p data-i18n="card.web.desc">Scan with camera or open in Safari / Chrome on the same Wi-Fi</p>
+            </div>
+            <div class="qr-wrap">
+              <div class="qr-box clickable" id="webQr" role="button" tabindex="0"></div>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">
+                <div class="url-box" id="webUrl">http://127.0.0.1:8386/</div>
+                <div class="btn-row">
+                  <button class="btn primary" id="btnCopyWeb" data-i18n="card.web.copy">Copy link</button>
+                </div>
+              </div>
+            </div>
+            <p class="hint" data-i18n="card.web.tip"></p>
+          </article>
+
+          <!-- Card 3: Devices -->
+          <article class="card">
+            <div class="card-head">
+              <h2 data-i18n="card.devices.title">Connected &amp; Paired Devices</h2>
+              <p data-i18n="card.devices.desc">Phones that have accessed the panel</p>
+            </div>
+            <div class="device-list" id="deviceList"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="tab-pages" hidden>
+        <div class="page-head" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+          <div>
+            <h1 data-i18n="pages.title">Pages &amp; Widgets</h1>
+            <p data-i18n="pages.lead"></p>
+          </div>
+          <div class="btn-row">
+            <span id="pgSaveStatus" class="hint"></span>
+            <button class="btn primary" type="button" id="pgSave" data-i18n="pages.save">Save changes</button>
+          </div>
+        </div>
+
+        <div class="alert" id="pagesAgentAlert" hidden data-i18n="pages.agentRequired"></div>
+
+        <div class="pages-shell" id="pagesShell" hidden>
+          <aside class="card pages-list-card">
+            <div class="editor-toolbar">
+              <h2 style="margin:0;font-size:15px" data-i18n="pages.listTitle">Pages</h2>
+              <button class="btn" type="button" id="btnNewPage" data-i18n="pages.newPage">+ New page</button>
+            </div>
+            <div class="pages-list" id="pagesList"></div>
+          </aside>
+
+          <article class="card pages-editor-card">
+              <div class="editor-toolbar">
+                <div class="editor-fields">
+                  <input class="input input-icon" id="pgIcon" type="text" maxlength="4">
+                  <input class="input" id="pgTitle" type="text">
+                </div>
+                <div class="btn-row">
+                  <button class="btn" type="button" id="pgTemplate" data-i18n="pages.template">Apply template</button>
+                  <button class="btn" type="button" id="pgDuplicate" data-i18n="pages.duplicate">Duplicate</button>
+                  <button class="btn danger" type="button" id="pgDelete" data-i18n="pages.delete">Delete</button>
+                </div>
+              </div>
+
+              <div class="editor-toolbar">
+                <div class="editor-fields">
+                  <label class="hint" for="pgBackHome" data-i18n="pages.backHome">Back home after</label>
+                  <select class="input" id="pgBackHome">
+                    <option value="" data-i18n="pages.backDefault">Default</option>
+                    <option value="0" data-i18n="pages.backNever">Never</option>
+                    <option value="30">30s</option>
+                    <option value="60">60s</option>
+                    <option value="90">90s</option>
+                    <option value="180">3m</option>
+                    <option value="300">5m</option>
+                  </select>
+
+                  <label class="hint" for="pgWebRotate" style="margin-left:8px" data-i18n="pages.autoRotate">Auto-switch pages</label>
+                  <select class="input" id="pgWebRotate">
+                    <option value="0" data-i18n="pages.rotateOff">Off</option>
+                    <option value="10">10s</option>
+                    <option value="15">15s</option>
+                    <option value="30">30s</option>
+                    <option value="60">60s</option>
+                    <option value="120">2m</option>
+                  </select>
+                </div>
+
+                <div class="btn-row">
+                  <div class="seg-bar">
+                    <button type="button" id="btnModeLayout" class="active" data-i18n="pages.modeLayout">Layout (12 × 6)</button>
+                    <button type="button" id="btnModeLive" data-i18n="pages.modeLive">Live Preview</button>
+                  </div>
+                  <button class="btn primary" type="button" id="pgAddWidget" data-i18n="pages.addWidget">+ Add widget</button>
+                </div>
+              </div>
+
+              <div class="stage-shell">
+                <div class="stage-grid" id="stageGrid"></div>
+                <div id="stageLiveBox" hidden style="width:100%;height:100%"></div>
+              </div>
+          </article>
+
+          <div class="pages-right-col">
+            <article class="card" id="widgetOptionsBox"></article>
+
+            <aside class="card" id="pagesShortcutsCard" hidden>
+              <div class="card-head">
+                <div class="editor-toolbar">
+                  <h2 style="margin:0;font-size:15px" data-i18n="pages.shortcutsTitle">Shortcuts</h2>
+                  <button class="btn sc-add-btn" type="button" id="pgAddShortcut" data-i18n-title="pages.addShortcut" title="Add shortcut">+</button>
+                </div>
+                <p class="hint" data-i18n="pages.shortcutsHint"></p>
+                <input class="input sc-search-input" id="pgShortcutsSearch" type="search" data-i18n-placeholder="pages.shortcutsSearch" placeholder="Search shortcuts...">
+              </div>
+              <div class="sc-palette" id="pagesShortcutsList"></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-rules" hidden>
+        <div class="page-head" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+          <div>
+            <h1 data-i18n="rules.title">Automation</h1>
+            <p data-i18n="rules.lead"></p>
+          </div>
+          <div class="btn-row">
+            <span id="rulesSaveStatus" class="hint"></span>
+            <button class="btn primary" type="button" id="rulesSave" data-i18n="pages.save">Save changes</button>
+          </div>
+        </div>
+
+        <div class="alert" id="rulesAgentAlert" hidden data-i18n="pages.agentRequired"></div>
+
+        <div id="rulesShell" class="rules-shell" hidden>
+          <div class="card rules-pause-bar">
+            <span id="rulesPausedState" class="hint" style="flex:1" data-i18n="rules.activeInfo"></span>
+            <button class="btn" type="button" id="rulesPauseBtn" data-i18n="rules.pause1h">Pause all rules for 1 hour</button>
+          </div>
+
+          <div class="card">
+            <div class="editor-toolbar">
+              <h2 style="margin:0;font-size:15px" data-i18n="rules.presetsTitle">Quick Add (Presets)</h2>
+              <div class="btn-row">
+                <button class="btn" type="button" id="btnResetPresets" data-i18n="rules.resetPresets">Reset defaults</button>
+                <button class="btn primary" type="button" id="btnAddPreset" data-i18n="rules.addPreset">+ Add preset</button>
+              </div>
+            </div>
+            <div class="rules-presets" id="rulePresets"></div>
+          </div>
+
+          <div id="ruleList" class="rules-list"></div>
+        </div>
+      </section>
+
+      <section id="tab-settings" hidden>
+        <div class="page-head" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+          <div>
+            <h1 data-i18n="settings.title">Settings</h1>
+            <p data-i18n="settings.lead"></p>
+          </div>
+          <div class="btn-row">
+            <span id="stSaveStatus" class="hint"></span>
+            <button class="btn primary" type="button" id="stSave" data-i18n="pages.save">Save changes</button>
+          </div>
+        </div>
+
+        <div class="alert" id="settingsAgentAlert" hidden data-i18n="pages.agentRequired"></div>
+
+        <div id="settingsShell" hidden>
+          <div class="subtabs" id="settingsSubtabs">
+            <button type="button" class="subtab-btn active" data-sub="weather" data-i18n="settings.sub.weather">Weather &amp; Location</button>
+            <button type="button" class="subtab-btn" data-sub="display" data-i18n="settings.sub.display">Display &amp; Night</button>
+            <button type="button" class="subtab-btn" data-sub="ai" data-i18n="settings.sub.ai">AI Coding</button>
+            <button type="button" class="subtab-btn" data-sub="integrations" data-i18n="settings.sub.integrations">Integrations</button>
+          </div>
+
+          <!-- Sub-tab 1: Weather & Location -->
+          <div id="sub-weather" class="grid-2">
+            <article class="card">
+              <div class="card-head">
+                <h2 data-i18n="settings.wx.permTitle">PC Location Permission</h2>
+              </div>
+              <div class="btn-row">
+                <button class="btn primary" type="button" id="btnWxCheckLoc" data-i18n="settings.wx.checkBtn">Check PC Location &amp; Detect</button>
+                <button class="btn" type="button" id="btnWxUseIp" hidden data-i18n="settings.wx.useIpBtn">Use network IP location</button>
+              </div>
+              <div class="status-box" id="wxLocStatus" hidden></div>
+              <div class="card-head" style="margin-top:6px">
+                <h2 data-i18n="settings.wx.searchTitle">Search City</h2>
+              </div>
+              <div class="btn-row">
+                <input class="input" id="stWxSearch" type="text" style="flex:1" data-i18n-placeholder="settings.wx.searchPlaceholder">
+                <button class="btn" type="button" id="btnWxSearch" data-i18n="settings.wx.searchBtn">Search</button>
+              </div>
+              <div class="city-results" id="wxSearchResults"></div>
+            </article>
+
+            <article class="card">
+              <div class="opts-grid">
+                <div class="opt-field">
+                  <label for="stWxCity" data-i18n="settings.wx.city">City name</label>
+                  <input class="input" id="stWxCity" type="text">
+                </div>
+                <div class="opt-field">
+                  <label for="stWxUnit" data-i18n="settings.wx.unit">Temperature unit</label>
+                  <select class="input" id="stWxUnit">
+                    <option value="celsius" data-i18n="settings.wx.unitC">Celsius (°C)</option>
+                    <option value="fahrenheit" data-i18n="settings.wx.unitF">Fahrenheit (°F)</option>
+                  </select>
+                </div>
+                <div class="opt-field">
+                  <label for="stWxLat" data-i18n="settings.wx.lat">Latitude</label>
+                  <input class="input" id="stWxLat" type="number" step="0.0001">
+                </div>
+                <div class="opt-field">
+                  <label for="stWxLon" data-i18n="settings.wx.lon">Longitude</label>
+                  <input class="input" id="stWxLon" type="number" step="0.0001">
+                </div>
+                <div class="opt-field" style="grid-column:span 2">
+                  <label for="stWxModel" data-i18n="settings.wx.model">Forecast model</label>
+                  <select class="input" id="stWxModel">
+                    <option value="" data-i18n="settings.wx.modelAuto">Auto (best match)</option>
+                    <option value="ecmwf_ifs025">ECMWF IFS</option>
+                    <option value="gfs_seamless">NOAA GFS</option>
+                    <option value="icon_seamless">DWD ICON</option>
+                    <option value="metno_seamless">MET Norway</option>
+                  </select>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Sub-tab 2: Display & Night -->
+          <div id="sub-display" class="grid-2" hidden>
+            <article class="card">
+              <div class="card-head"><h2 data-i18n="settings.disp.title">Display Behavior</h2></div>
+              <div class="opts-grid">
+                <div class="opt-field">
+                  <label for="stHour12" data-i18n="settings.disp.hour12">Time format</label>
+                  <select class="input" id="stHour12">
+                    <option value="false" data-i18n="settings.disp.h24">24-hour (14:05)</option>
+                    <option value="true" data-i18n="settings.disp.h12">12-hour (2:05 PM)</option>
+                    <option value="auto" data-i18n="settings.disp.hAuto">Follow device</option>
+                  </select>
+                </div>
+                <div class="opt-field">
+                  <label for="stIdleDim" data-i18n="settings.disp.idleDim">Dim screen after idle (minutes, 0 = off)</label>
+                  <input class="input" id="stIdleDim" type="number" min="0" max="120">
+                </div>
+                <div class="opt-field">
+                  <label for="stPageBar" data-i18n="settings.disp.pageBar">Page indicator style</label>
+                  <select class="input" id="stPageBar">
+                    <option value="dots" data-i18n="settings.disp.barDots">Dots</option>
+                    <option value="bar" data-i18n="settings.disp.barTabs">Page bar</option>
+                  </select>
+                </div>
+                <div class="opt-field">
+                  <label for="stBarSide" data-i18n="settings.disp.barSide">Indicator position</label>
+                  <select class="input" id="stBarSide">
+                    <option value="bottom" data-i18n="settings.disp.sideBottom">Bottom</option>
+                    <option value="left" data-i18n="settings.disp.sideLeft">Left</option>
+                    <option value="right" data-i18n="settings.disp.sideRight">Right</option>
+                  </select>
+                </div>
+              </div>
+              <div class="opts-grid">
+                <label class="opt-field opt-check"><input type="checkbox" id="stSeconds"><span data-i18n="settings.disp.seconds"></span></label>
+                <label class="opt-field opt-check"><input type="checkbox" id="stToast"><span class="opt-label-wrap"><span data-i18n="settings.disp.toast"></span><button type="button" class="info-tip" data-i18n-tooltip="settings.disp.toastTip">?</button></span></label>
+                <label class="opt-field opt-check"><input type="checkbox" id="stOled"><span class="opt-label-wrap"><span data-i18n="settings.disp.oled"></span><button type="button" class="info-tip" data-i18n-tooltip="settings.disp.oledTip">?</button></span></label>
+                <label class="opt-field opt-check"><input type="checkbox" id="stLunarDate"><span class="opt-label-wrap"><span data-i18n="settings.disp.lunarDate"></span><button type="button" class="info-tip" data-i18n-tooltip="settings.disp.lunarDateTip">?</button></span></label>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><h2 data-i18n="settings.night.title">Night Mode</h2></div>
+              <label class="opt-field opt-check"><input type="checkbox" id="stNightOn"><span class="opt-label-wrap"><span data-i18n="settings.night.enabled"></span><button type="button" class="info-tip" data-i18n-tooltip="settings.night.enabledTip">?</button></span></label>
+              <div class="opts-grid" id="nightBody">
+                <div class="opt-field">
+                  <label for="stNightStart" data-i18n="settings.night.start">Start time</label>
+                  <input class="input" id="stNightStart" type="time">
+                </div>
+                <div class="opt-field">
+                  <label for="stNightEnd" data-i18n="settings.night.end">End time</label>
+                  <input class="input" id="stNightEnd" type="time">
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Sub-tab 3: AI Coding -->
+          <div id="sub-ai" class="grid-2" hidden>
+            <article class="card">
+              <div class="card-head"><h2 data-i18n="settings.ai.sessionsTitle">AI Sessions Tracking</h2></div>
+              <label class="opt-field opt-check"><input type="checkbox" id="stAiCursor"><span class="opt-label-wrap"><span data-i18n="settings.ai.cursor"></span><button type="button" class="info-tip" data-i18n-tooltip="settings.ai.cursorTip">?</button></span></label>
+              <label class="opt-field opt-check"><input type="checkbox" id="stAiAnti"><span class="opt-label-wrap"><span data-i18n="settings.ai.antigravity"></span><button type="button" class="info-tip" data-i18n-tooltip="settings.ai.antigravityTip">?</button></span></label>
+              <label class="opt-field opt-check"><input type="checkbox" id="stAiOpenCode"><span class="opt-label-wrap"><span data-i18n="settings.ai.opencode"></span><button type="button" class="info-tip" data-i18n-tooltip="settings.ai.opencodeTip">?</button></span></label>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><h2 data-i18n="settings.ai.approvalsTitle">Permission Prompts &amp; Quotas</h2></div>
+              <label class="opt-field opt-check"><input type="checkbox" id="stAiClaudeApp"><span class="opt-label-wrap"><span data-i18n="settings.ai.claudeApprovals"></span><button type="button" class="info-tip" data-i18n-tooltip="settings.ai.claudeApprovalsTip">?</button></span></label>
+              <label class="opt-field opt-check"><input type="checkbox" id="stAiClaudeAway"><span class="opt-label-wrap"><span data-i18n="settings.ai.claudeAway"></span><button type="button" class="info-tip" data-i18n-tooltip="settings.ai.claudeAwayTip">?</button></span></label>
+              <label class="opt-field opt-check"><input type="checkbox" id="stAiClaudeConv"><span class="opt-label-wrap"><span data-i18n="settings.ai.claudeConv"></span><button type="button" class="info-tip" data-i18n-tooltip="settings.ai.claudeConvTip">?</button></span></label>
+              <label class="opt-field opt-check"><input type="checkbox" id="stAiCodexLive"><span class="opt-label-wrap"><span data-i18n="settings.ai.codexLive"></span><button type="button" class="info-tip" data-i18n-tooltip="settings.ai.codexLiveTip">?</button></span></label>
+            </article>
+          </div>
+
+          <!-- Sub-tab 4: Integrations -->
+          <div id="sub-integrations" class="grid-2" hidden>
+            <article class="card">
+              <div class="editor-toolbar">
+                <span class="opt-label-wrap"><h2 style="margin:0;font-size:16px" data-i18n="settings.int.obs">OBS Studio</h2><button type="button" class="info-tip" data-i18n-tooltip="settings.int.obsTip">?</button></span>
+                <label class="opt-check" style="padding:4px 10px"><input type="checkbox" id="stObsOn"><span data-i18n="settings.int.enabled"></span></label>
+              </div>
+              <div class="int-body" id="obsBody">
+                <div class="opt-field"><label for="stObsUrl" data-i18n="settings.int.obsUrl">WebSocket URL</label><input class="input" id="stObsUrl" type="text"></div>
+                <div class="opt-field"><label for="stObsPass" data-i18n="settings.int.obsPass">Password</label><input class="input" id="stObsPass" type="password"></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="editor-toolbar">
+                <span class="opt-label-wrap"><h2 style="margin:0;font-size:16px" data-i18n="settings.int.ha">Home Assistant</h2><button type="button" class="info-tip" data-i18n-tooltip="settings.int.haTip">?</button></span>
+                <label class="opt-check" style="padding:4px 10px"><input type="checkbox" id="stHaOn"><span data-i18n="settings.int.enabled"></span></label>
+              </div>
+              <div class="int-body" id="haBody">
+                <div class="opt-field"><label for="stHaUrl" data-i18n="settings.int.haUrl">Server URL</label><input class="input" id="stHaUrl" type="text"></div>
+                <div class="opt-field"><label for="stHaToken" data-i18n="settings.int.haToken">Long-lived access token</label><input class="input" id="stHaToken" type="password"></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="editor-toolbar">
+                <span class="opt-label-wrap"><h2 style="margin:0;font-size:16px" data-i18n="settings.int.discord">Discord</h2><button type="button" class="info-tip" data-i18n-tooltip="settings.int.discordTip">?</button></span>
+                <label class="opt-check" style="padding:4px 10px"><input type="checkbox" id="stDiscordOn"><span data-i18n="settings.int.enabled"></span></label>
+              </div>
+              <div class="int-body" id="discordBody">
+                <div class="opt-field"><label for="stDiscordId" data-i18n="settings.int.discordClient">Client ID</label><input class="input" id="stDiscordId" type="text"></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><span class="opt-label-wrap"><h2 style="margin:0" data-i18n="settings.int.photos">Photo frame</h2><button type="button" class="info-tip" data-i18n-tooltip="settings.int.photosTip">?</button></span></div>
+              <div class="opt-field">
+                <label for="stPhotoSource" data-i18n="settings.int.photosSource">Photos from</label>
+                <select class="input" id="stPhotoSource">
+                  <option value="folder" data-i18n="settings.int.photosFolderOpt">A folder on this computer</option>
+                  <option value="immich" data-i18n="settings.int.photosImmichOpt">An Immich album</option>
+                </select>
+              </div>
+              <div id="stPhotoFolderBox" style="display:flex;flex-direction:column;gap:12px">
+                <div class="opt-field"><label for="stPhotoFolder" data-i18n="settings.int.photosFolder">Photo folder (full path)</label><input class="input" id="stPhotoFolder" type="text" placeholder="C:\Users\you\Pictures\Frame"></div>
+                <label class="opt-field opt-check"><input type="checkbox" id="stPhotoSubfolders"><span data-i18n="settings.int.photosSubfolders">Include subfolders</span></label>
+              </div>
+              <div id="stPhotoImmichBox" hidden style="display:flex;flex-direction:column;gap:12px">
+                <div class="opt-field"><label for="stImmichUrl" data-i18n="settings.int.immichUrl">Immich address</label><input class="input" id="stImmichUrl" type="text" placeholder="http://192.168.1.10:2283"></div>
+                <div class="opt-field"><label for="stImmichKey" data-i18n="settings.int.immichKey">API key (read-only)</label><input class="input" id="stImmichKey" type="password"></div>
+                <div class="opt-field"><label for="stImmichAlbum" data-i18n="settings.int.immichAlbum">Album</label><select class="input" id="stImmichAlbum"></select></div>
+                <div class="btn-row">
+                  <button class="btn" type="button" id="btnImmichLoad" data-i18n="settings.int.immichLoad">Load albums</button>
+                  <span class="hint" id="immichLoadState"></span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card cal-card-full">
+              <div class="editor-toolbar">
+                <span class="opt-label-wrap"><h2 style="margin:0;font-size:16px" data-i18n="settings.int.aiTitle">AI Holidays Lookup</h2><button type="button" class="info-tip" data-i18n-tooltip="settings.int.aiTip">?</button></span>
+                <button class="btn" type="button" id="btnTestAiKey" data-i18n="settings.int.aiTest">Test API key</button>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+                <div class="opt-field">
+                  <label for="stAiApiKey" data-i18n="settings.int.aiKey">API Key</label>
+                  <input class="input" id="stAiApiKey" type="password" autocomplete="off" placeholder="AIza... / sk-... / sk-ant-... / gsk_..." />
+                </div>
+                <div class="opt-field">
+                  <label for="stAiBaseUrl" data-i18n="settings.int.aiBaseUrl">Base URL (optional)</label>
+                  <input class="input" id="stAiBaseUrl" type="url" placeholder="Auto" />
+                </div>
+                <div class="opt-field">
+                  <label for="stAiModel" data-i18n="settings.int.aiModel">Model (optional)</label>
+                  <input class="input" id="stAiModel" type="text" placeholder="Auto" />
+                </div>
+              </div>
+              <div class="hint" id="stAiStatus" style="margin-top:8px"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- [PLACEHOLDER] Nội dung giữ chỗ cho các tab chưa triển khai -->
+      <section id="tab-placeholder" hidden>
+        <div class="page-head">
+          <h1><span id="placeholderTitle"></span><span class="badge-mock" data-i18n="tab.placeholderBadge">PLACEHOLDER</span></h1>
+        </div>
+        <div class="placeholder-card" data-i18n="tab.comingSoon"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-card" id="modalCard">
+      <div class="modal-head">
+        <h3 id="modalTitle"></h3>
+        <button class="btn" type="button" id="modalClose" data-i18n="modal.close">Close</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="/pc/i18n.js"></script>
+  <script src="/pc/qr.js"></script>
+  <script src="/pc/pages.js"></script>
+  <script src="/pc/rules.js"></script>
+  <script src="/pc/settings.js"></script>
+  <script src="/pc/app.js"></script>
+</body>
+</html>

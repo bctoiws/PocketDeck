@@ -1,0 +1,16 @@
+# Local runtime config, secrets & caches (never commit)
+web-config.json
+settings.json
+ai-holidays.json
+.env
+.env.*
+__pycache__/
+*.pyc
+*.pyo
+*.log
+
+# Local IDE / dev scratch files
+.agent/
+widget-report.html
+PHONE-UI-ROADMAP.md
+PROJECT-NOTES.md
